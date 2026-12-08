@@ -1,0 +1,215 @@
+.onboarding-page {
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    padding: 40px 24px 64px;
+    background: var(--ivory);
+}
+
+.onboarding-shell {
+    width: min(860px, 100%);
+}
+
+.onboarding-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+}
+
+.onboarding-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--brass);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+.onboarding-steps {
+    display: flex;
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.onboarding-step {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 7px;
+    color: var(--ink-faint);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.onboarding-step span {
+    font-family: var(--serif);
+    font-size: 14px;
+    letter-spacing: 0;
+}
+
+.onboarding-step.is-current {
+    color: var(--ink);
+}
+
+.onboarding-step.is-done {
+    color: var(--brass);
+}
+
+.onboarding-body {
+    padding-top: 44px;
+}
+
+.onboarding-body h1 {
+    margin: 0;
+    max-width: 24ch;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: clamp(30px, 4vw, 44px);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    text-wrap: balance;
+}
+
+.onboarding-copy {
+    max-width: 58ch;
+    margin: 16px 0 32px;
+    color: var(--ink-soft);
+    font-size: 15.5px;
+    line-height: 1.65;
+}
+
+.level-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.level-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 24px;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.level-card:hover {
+    border-color: var(--brass);
+}
+
+.level-card.is-chosen {
+    border-color: var(--brass);
+    background: #fbf6ec;
+}
+
+.level-card strong {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+}
+
+.level-card span {
+    color: var(--brass-dark);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.level-card small {
+    color: var(--ink-soft);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.subject-choice-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.subject-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.subject-choice:hover {
+    border-color: var(--brass);
+}
+
+.subject-choice.is-chosen {
+    border-color: var(--brass);
+    background: #fbf6ec;
+}
+
+.subject-choice input {
+    width: 16px;
+    height: 16px;
+    margin: 3px 0 0;
+    flex: 0 0 auto;
+    accent-color: var(--brass);
+}
+
+.subject-choice-copy strong {
+    display: block;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.35;
+}
+
+.subject-choice-copy small {
+    display: block;
+    margin-top: 5px;
+    color: var(--ink-faint);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.onboarding-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+}
+
+@media (max-width: 720px) {
+    .onboarding-page {
+        padding: 24px 18px 48px;
+    }
+
+    .onboarding-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .level-grid,
+    .subject-choice-list {
+        grid-template-columns: 1fr;
+    }
+}

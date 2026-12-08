@@ -1,0 +1,55 @@
+html, body, #root {
+  margin: 0;
+  min-height: 100%;
+  width: 100%;
+}
+
+:root {
+  --ivory: #f7f3ec;
+  --surface: #fffdf9;
+  --ink: #17140f;
+  --ink-soft: #5f584d;
+  --ink-faint: #8b8375;
+  --line: #e3dbcd;
+  --line-strong: #cfc4b1;
+  --brass: #8a6a3c;
+  --brass-dark: #6f5229;
+  --brass-soft: #f1e8d8;
+  --ok: #3f6b4a;
+  --warn: #8a5b2a;
+  --danger: #9d2f26;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  font-family: var(--sans);
+  background: var(--ivory);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: var(--brass-soft);
+  color: var(--ink);
+}
+
+.boot-screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: var(--ivory);
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.boot-screen .brand-mark {
+  color: var(--brass);
+}
