@@ -422,6 +422,39 @@
     font-size: 15px;
 }
 
+/* Password fields carry a show/hide button inside the box. */
+.form-field .password-wrap {
+    position: relative;
+    display: flex;
+}
+
+.form-field .password-wrap input {
+    width: 100%;
+    padding-right: 46px;
+}
+
+.form-field .password-toggle {
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 2px;
+    background: transparent;
+    color: var(--ink-faint);
+    cursor: pointer;
+}
+
+.form-field .password-toggle:hover,
+.form-field .password-toggle[aria-pressed="true"] {
+    color: var(--brass-dark);
+}
+
 .form-field input:focus {
     border-color: var(--brass);
     box-shadow: 0 0 0 3px rgba(138, 106, 60, 0.14);

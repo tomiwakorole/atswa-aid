@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Mark from "./Mark";
+import EyeIcon from "./EyeIcon";
 import { api } from "../services/api";
 import "../Styles/Auth.css";
 
@@ -9,20 +10,20 @@ function ResetPassword() {
     const navigate = useNavigate();
     const token = params.get("token") || "";
 
-    const [status, setStatus] = useState("checking");
+    const [status, setStatus] = useState(token ? "checking" : "invalid");
     const [name, setName] = useState("");
     const [password, setPassword] = useState("");
     const [confirm, setConfirm] = useState("");
-    const [error, setError] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirm, setShowConfirm] = useState(false);
+    const [error, setError] = useState(
+        token ? "" : "This link is missing its token. Request a new one."
+    );
     const [busy, setBusy] = useState(false);
     const [done, setDone] = useState(false);
 
     useEffect(() => {
-        if (!token) {
-            setStatus("invalid");
-            setError("This link is missing its token. Request a new one.");
-            return;
-        }
+        if (!token) return;
         let active = true;
         api.checkResetToken(token)
             .then((data) => {
@@ -121,26 +122,48 @@ function ResetPassword() {
                                         <label htmlFor="newPassword">New password</label>
                                         <span className="field-meta">8 characters minimum</span>
                                     </div>
-                                    <input
-                                        id="newPassword"
-                                        type="password"
-                                        autoComplete="new-password"
-                                        value={password}
-                                        onChange={(event) => setPassword(event.target.value)}
-                                        placeholder="Enter a new password"
-                                    />
+                                    <div className="password-wrap">
+                                        <input
+                                            id="newPassword"
+                                            type={showPassword ? "text" : "password"}
+                                            autoComplete="new-password"
+                                            value={password}
+                                            onChange={(event) => setPassword(event.target.value)}
+                                            placeholder="Enter a new password"
+                                        />
+                                        <button
+                                            type="button"
+                                            className="password-toggle"
+                                            aria-label={showPassword ? "Hide password" : "Show password"}
+                                            aria-pressed={showPassword}
+                                            onClick={() => setShowPassword((prev) => !prev)}
+                                        >
+                                            <EyeIcon open={showPassword} />
+                                        </button>
+                                    </div>
 
                                     <div className="field-row">
                                         <label htmlFor="confirmNewPassword">Confirm password</label>
                                     </div>
-                                    <input
-                                        id="confirmNewPassword"
-                                        type="password"
-                                        autoComplete="new-password"
-                                        value={confirm}
-                                        onChange={(event) => setConfirm(event.target.value)}
-                                        placeholder="Repeat the new password"
-                                    />
+                                    <div className="password-wrap">
+                                        <input
+                                            id="confirmNewPassword"
+                                            type={showConfirm ? "text" : "password"}
+                                            autoComplete="new-password"
+                                            value={confirm}
+                                            onChange={(event) => setConfirm(event.target.value)}
+                                            placeholder="Repeat the new password"
+                                        />
+                                        <button
+                                            type="button"
+                                            className="password-toggle"
+                                            aria-label={showConfirm ? "Hide password" : "Show password"}
+                                            aria-pressed={showConfirm}
+                                            onClick={() => setShowConfirm((prev) => !prev)}
+                                        >
+                                            <EyeIcon open={showConfirm} />
+                                        </button>
+                                    </div>
 
                                     {error ? <p className="form-error" role="alert">{error}</p> : null}
 
