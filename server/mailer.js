@@ -45,6 +45,9 @@ export function explainMailError(error) {
   if (/535|534|Invalid login|Username and Password not accepted|BadCredentials/i.test(text)) {
     return "The mail account rejected the sign-in. For Gmail this usually means the password must be an App Password (16 characters, no spaces) with 2-Step Verification turned on, not the normal account password.";
   }
+  if (/Missing credentials/i.test(text)) {
+    return "The mail account has no password set. Add SMTP_PASS with the 16-character Gmail app password.";
+  }
   if (/ENOTFOUND|EAI_AGAIN/i.test(text)) {
     return "The mail server address could not be reached. Check SMTP_HOST is spelled correctly.";
   }
