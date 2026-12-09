@@ -22,11 +22,42 @@ function smtpTransport() {
     host: process.env.SMTP_HOST,
     port,
     secure: port === 465,
+    // Gmail drops the connection if the greeting stalls; a short timeout
+    // turns that into an error the person can act on instead of a hang.
+    connectionTimeout: 15_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
     auth: process.env.SMTP_USER
       ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
       : undefined,
   });
   return transport;
+}
+
+/*
+ * Turns a mail server's refusal into something a student or the owner can act
+ * on. Gmail is the common case, and its codes are not self-explanatory.
+ */
+export function explainMailError(error) {
+  const text = String(error?.message || error || "");
+  const code = error?.responseCode || error?.code || "";
+
+  if (/535|534|Invalid login|Username and Password not accepted|BadCredentials/i.test(text)) {
+    return "The mail account rejected the sign-in. For Gmail this usually means the password must be an App Password (16 characters, no spaces) with 2-Step Verification turned on, not the normal account password.";
+  }
+  if (/ENOTFOUND|EAI_AGAIN/i.test(text)) {
+    return "The mail server address could not be reached. Check SMTP_HOST is spelled correctly.";
+  }
+  if (/ETIMEDOUT|ECONNECTION|timeout/i.test(text) || code === "ETIMEDOUT") {
+    return "The mail server did not answer in time. Check SMTP_PORT (587 for Gmail) and that the host allows outbound mail.";
+  }
+  if (/self.signed|certificate/i.test(text)) {
+    return "The mail server's certificate could not be verified. Check SMTP_HOST.";
+  }
+  if (/550|553|sender|from address/i.test(text)) {
+    return "The mail server refused the sender address. Set MAIL_FROM to the same address as SMTP_USER.";
+  }
+  return `The mail server refused the message. ${text}`.trim();
 }
 
 async function sendWithResend({ to, subject, text, html }) {

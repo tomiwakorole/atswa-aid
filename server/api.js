@@ -1,7 +1,7 @@
 import express from "express";
 import crypto from "node:crypto";
 import { db } from "./db.js";
-import { mailConfigured, resetEmail, sendMail } from "./mailer.js";
+import { explainMailError, mailConfigured, resetEmail, sendMail } from "./mailer.js";
 import {
   clearCookie,
   createSession,
@@ -217,7 +217,7 @@ api.post("/auth/forgot-password", async (req, res) => {
     });
   } catch (error) {
     console.error("[mail] Could not send reset email:", error.message);
-    return fail(res, 502, "We could not send the reset email just now. Please try again shortly.");
+    return fail(res, 502, explainMailError(error));
   }
 
   res.json(generic);

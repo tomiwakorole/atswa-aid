@@ -60,3 +60,28 @@ data/              SQLite database (not in git)
 - `data/` and `node_modules/` are ignored by git on purpose.
 - Passwords are hashed with scrypt; plain text is never stored.
 - Sessions last 14 days.
+
+## Password reset email
+
+Reset links are sent by email. Gmail works without paying for a provider:
+
+1. Turn on 2-Step Verification on the Google account.
+2. Create an App Password at myaccount.google.com, Security, App passwords.
+3. Set these environment variables:
+
+```
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=youraddress@gmail.com
+SMTP_PASS=<the 16-character app password>
+MAIL_FROM=ATSWA AID <youraddress@gmail.com>
+```
+
+Resend also works: set `RESEND_API_KEY` and `MAIL_FROM` instead.
+
+Check the settings at any time, or send a real test message:
+
+```bash
+node scripts/check-mail.mjs
+node scripts/check-mail.mjs you@gmail.com
+```
