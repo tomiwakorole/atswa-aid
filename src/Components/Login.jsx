@@ -113,6 +113,7 @@ function Login() {
                                         <input type="checkbox" defaultChecked />
                                         <span>Keep me signed in</span>
                                     </label>
+                                    <Link to="/forgot-password">Forgot password?</Link>
                                 </div>
 
                                 <button type="submit" className="signin-btn" disabled={busy}>

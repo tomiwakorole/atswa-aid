@@ -1,5 +1,7 @@
 import express from "express";
+import crypto from "node:crypto";
 import { db } from "./db.js";
+import { mailConfigured, resetEmail, sendMail } from "./mailer.js";
 import {
   clearCookie,
   createSession,
@@ -20,6 +22,7 @@ api.use(express.json());
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const today = () => new Date().toISOString();
 const LEVELS = ["ATS 1", "ATS 2"];
+const RESET_MINUTES = 60;
 
 function fail(res, status, message) {
   res.status(status).json({ error: message });
@@ -148,6 +151,121 @@ api.post("/auth/logout", (req, res) => {
 api.get("/auth/me", (req, res) => {
   const user = currentUser(req);
   res.json({ user: user ? publicUser(user) : null });
+});
+
+/* ------------------------------ password reset ---------------------------- */
+
+const hashToken = (token) => crypto.createHash("sha256").update(token).digest("hex");
+
+function appBaseUrl(req) {
+  if (process.env.PUBLIC_APP_URL) return process.env.PUBLIC_APP_URL.replace(/\/$/, "");
+  const proto = req.headers["x-forwarded-proto"] || req.protocol || "http";
+  return `${proto}://${req.get("host")}`;
+}
+
+/*
+ * Always answers the same way, whether or not the address is registered, so
+ * the page cannot be used to discover who has an account.
+ */
+api.post("/auth/forgot-password", async (req, res) => {
+  const email = String(req.body?.email || "").trim().toLowerCase();
+  const generic = {
+    message: "If that email belongs to an account, a reset link is on its way.",
+  };
+
+  if (!EMAIL_RE.test(email)) return fail(res, 400, "Enter a valid email address.");
+
+  const user = db.prepare("SELECT * FROM users WHERE lower(email) = ?").get(email);
+  if (!user) return res.json(generic);
+
+  // One live link at a time, and no more than one request a minute.
+  const recent = db
+    .prepare("SELECT created_at FROM password_resets WHERE user_id = ? ORDER BY created_at DESC LIMIT 1")
+    .get(user.id);
+  if (recent && Date.now() - new Date(recent.created_at).getTime() < 60_000) {
+    return res.json(generic);
+  }
+
+  db.prepare("DELETE FROM password_resets WHERE user_id = ?").run(user.id);
+
+  const token = crypto.randomBytes(32).toString("hex");
+  const expiresAt = new Date(Date.now() + RESET_MINUTES * 60_000).toISOString();
+  db.prepare(
+    "INSERT INTO password_resets (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)"
+  ).run(hashToken(token), user.id, expiresAt, today());
+
+  const url = `${appBaseUrl(req)}/reset-password?token=${token}`;
+  const firstName = String(user.full_name || "").split(" ")[0] || "there";
+
+  if (!mailConfigured()) {
+    console.warn(
+      `[mail] No email service configured. Password reset link for ${user.email}: ${url}`
+    );
+    return res.json({
+      ...generic,
+      mailConfigured: false,
+    });
+  }
+
+  try {
+    const { text, html } = resetEmail({ name: firstName, url, minutes: RESET_MINUTES });
+    await sendMail({
+      to: user.email,
+      subject: "Reset your ATSWA AID password",
+      text,
+      html,
+    });
+  } catch (error) {
+    console.error("[mail] Could not send reset email:", error.message);
+    return fail(res, 502, "We could not send the reset email just now. Please try again shortly.");
+  }
+
+  res.json(generic);
+});
+
+api.get("/auth/reset-password/:token", (req, res) => {
+  const row = db
+    .prepare(
+      `SELECT r.expires_at, r.used_at, u.full_name FROM password_resets r
+       JOIN users u ON u.id = r.user_id WHERE r.token_hash = ?`
+    )
+    .get(hashToken(String(req.params.token || "")));
+
+  if (!row || row.used_at || new Date(row.expires_at).getTime() < Date.now()) {
+    return fail(res, 410, "This reset link has expired. Request a new one.");
+  }
+
+  res.json({ name: String(row.full_name || "").split(" ")[0] || "there" });
+});
+
+api.post("/auth/reset-password", (req, res) => {
+  const token = String(req.body?.token || "");
+  const password = String(req.body?.password || "");
+
+  if (password.length < 8) return fail(res, 400, "Password must be at least 8 characters.");
+
+  const row = db
+    .prepare(
+      `SELECT * FROM password_resets WHERE token_hash = ? AND used_at IS NULL`
+    )
+    .get(hashToken(token));
+
+  if (!row || new Date(row.expires_at).getTime() < Date.now()) {
+    return fail(res, 410, "This reset link has expired. Request a new one.");
+  }
+
+  db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(
+    hashPassword(password),
+    row.user_id
+  );
+  db.prepare("UPDATE password_resets SET used_at = ? WHERE token_hash = ?").run(
+    today(),
+    row.token_hash
+  );
+  // Sign out everywhere else, since the old password may have been in the wrong hands.
+  db.prepare("DELETE FROM sessions WHERE user_id = ?").run(row.user_id);
+
+  res.json({ message: "Password updated. You can sign in with it now." });
 });
 
 /* -------------------------------- onboarding ------------------------------ */

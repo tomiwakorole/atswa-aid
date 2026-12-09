@@ -65,6 +65,11 @@ export const api = {
       setToken("");
     }
   },
+  requestPasswordReset: (email) =>
+    request("/auth/forgot-password", { method: "POST", body: { email } }),
+  checkResetToken: (token) => request(`/auth/reset-password/${encodeURIComponent(token)}`),
+  resetPassword: (token, password) =>
+    request("/auth/reset-password", { method: "POST", body: { token, password } }),
 
   onboarding: () => request("/onboarding"),
   saveOnboarding: (payload) => request("/onboarding", { method: "POST", body: payload }),

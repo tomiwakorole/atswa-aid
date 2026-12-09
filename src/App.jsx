@@ -2,6 +2,8 @@ import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./context/AuthContext";
 import Login from "./Components/Login";
 import SignUp from "./Components/SignUp";
+import ForgotPassword from "./Components/ForgotPassword";
+import ResetPassword from "./Components/ResetPassword";
 import Dashboard from "./Components/Dashboard";
 import ProfileSettings from "./Components/ProfileSettings";
 import Onboarding from "./Components/Onboarding";
@@ -45,6 +47,8 @@ function App() {
         <Routes>
             <Route path="/login" element={guestOnly(<Login />)} />
             <Route path="/signup" element={guestOnly(<SignUp />)} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/dashboard" element={protect(<Dashboard />)} />
             <Route path="/onboarding" element={protect(<Onboarding />)} />
             <Route path="/profile" element={protect(<ProfileSettings />)} />

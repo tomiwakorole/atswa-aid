@@ -278,6 +278,29 @@
     line-height: 1.5;
 }
 
+.form-success,
+.form-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    line-height: 1.55;
+}
+
+.form-success {
+    border-left: 2px solid var(--ok);
+    background: #f1f5f0;
+    color: #33553c;
+}
+
+.form-warning {
+    border-left: 2px solid var(--warn);
+    background: #fbf4ec;
+    color: #6d4520;
+}
+
 .account-row {
     display: flex;
     align-items: center;
