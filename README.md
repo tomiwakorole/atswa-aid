@@ -1,16 +1,62 @@
-# React + Vite
+# ATSWA AID
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A study and CBT practice portal for the Accounting Technicians Scheme of
+West Africa (ATS 1 and ATS 2) examinations.
 
-Currently, two official plugins are available:
+Students create an account, pick their level and subjects, work through
+topics and flashcards, sit timed practice sets and mock exams, and track
+their results and weak areas.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+- **Frontend:** React 19, React Router 7, plain CSS, built with Vite 8
+- **Backend:** Node 24, Express 4
+- **Database:** SQLite via Node's built-in `node:sqlite`, stored in `./data`
+- **Auth:** scrypt password hashing, session tokens in the `sessions` table
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Running it locally
 
-## Expanding the ESLint configuration
+You need Node 24 or newer (`node -v` to check).
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+npm run dev
+```
+
+Then open the URL it prints (by default `http://localhost:3000`). The dev
+server serves both the API and the React app on one port.
+
+The database is created and seeded automatically on first run, so the
+subject list, questions and practice sets are there immediately. Delete
+`data/atswa.db` if you ever want a clean slate.
+
+## Production
+
+```bash
+npm run build
+npm start
+```
+
+`npm start` serves the built files from `dist` and the API on
+`process.env.PORT` (default `3000`).
+
+## Project layout
+
+```
+server.js          Express entry point, serves API + app
+server/db.js       Schema and SQLite connection
+server/auth.js     Password hashing and sessions
+server/seed.js     Syllabus, questions and assessment seed data
+server/api.js      All API routes
+src/               React app
+src/Components/    One file per screen
+src/Styles/        One CSS file per area
+src/services/api.js  Typed wrappers around the API
+data/              SQLite database (not in git)
+```
+
+## Notes
+
+- `data/` and `node_modules/` are ignored by git on purpose.
+- Passwords are hashed with scrypt; plain text is never stored.
+- Sessions last 14 days.
